@@ -3,26 +3,42 @@
 balance = 10000
 logged_in = False
 history =[]
+max_attempts = 3
 
 #decorator
 def login_required(func):
-    def wrapper(*args, **kwargs):
-        if not logged_in:
-            print("Please Login First")
-            return
-        return func(*args, **kwargs)
-    return wrapper
+    global max_attempts
+    attempts = 0
+    while attempts < max_attempts:  
+        attempts += 1
+
+        def wrapper(*args, **kwargs):
+            if not logged_in:
+                print("Please Login First")
+                return
+            return func(*args, **kwargs)
+        return wrapper
+    return "Failed"
 
 # LOGIN FUNCTION
 def login():
     global logged_in
-    pin = input("Enter Your Pin:")
-    if pin == "1234":
-        logged_in = True
-        print("Login Successful")
-    else:
-        print("invalid pin")
 
+    max_attempts = 3
+    for attempts in range(max_attempts):
+
+
+     pin = input("Enter Your Pin:")
+     if pin == "1234":
+         logged_in = True
+         print("Login Successful")
+     else:
+         remaining_attempts = max_attempts - attempts -1
+         print(f"invalid pin! attempts left{remaining_attempts}")
+
+    
+    print("Account Locked")
+    return False
         
 # check balance
 @login_required
@@ -65,6 +81,9 @@ def show_history():
 
 #main program
 login()
+
+if not login():
+    exit()
 while True:
     
     print("Enter your Choice:")
@@ -96,5 +115,5 @@ while True:
 
     else:
         print("Invalid Choice")
-        
+
 
